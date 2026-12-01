@@ -1,0 +1,31 @@
+# Example: demo-graviton. Apply with: kubectl apply -f examples/deployment-graviton.yaml
+# Resource requests are required so Karpenter can size nodes correctly.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-graviton
+  labels:
+    app: demo-graviton
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: demo-graviton
+  template:
+    metadata:
+      labels:
+        app: demo-graviton
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      containers:
+        - name: nginx
+          image: public.ecr.aws/nginx/nginx:1.27
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              memory: 512Mi

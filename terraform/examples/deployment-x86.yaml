@@ -1,0 +1,31 @@
+# Example: demo-x86. Apply with: kubectl apply -f examples/deployment-x86.yaml
+# Resource requests are required so Karpenter can size nodes correctly.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-x86
+  labels:
+    app: demo-x86
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: demo-x86
+  template:
+    metadata:
+      labels:
+        app: demo-x86
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      containers:
+        - name: nginx
+          image: public.ecr.aws/nginx/nginx:1.27
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              memory: 512Mi

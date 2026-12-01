@@ -1,0 +1,19 @@
+clusterName: "karpenter-demo"
+nodeRole: "karpenter-demo-karpenter-node"
+tags: {}
+amiAlias: "al2023@latest"
+hopLimit: 2
+rootVolumeSize: 50Gi
+
+nodePool:
+  architectures: ["amd64", "arm64"]
+  capacityTypes: ["spot", "on-demand"]
+  instanceCategories: ["c", "m", "r"]
+  minGeneration: "5"
+  excludedInstanceFamilies: ["c7i-flex", "m7i-flex", "c8i-flex", "m8i-flex", "r8i-flex"]
+  instanceSizes: ["large", "xlarge", "2xlarge"]
+  cpuLimit: 64
+  consolidateAfter: "1m"
+  expireAfter: "720h"
+  terminationGracePeriod: "24h"
+  disruptionBudgetNodes: "10%"

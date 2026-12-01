@@ -1,0 +1,32 @@
+# Example: demo-graviton-spot. Apply with: kubectl apply -f examples/deployment-graviton-spot.yaml
+# Resource requests are required so Karpenter can size nodes correctly.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-graviton-spot
+  labels:
+    app: demo-graviton-spot
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: demo-graviton-spot
+  template:
+    metadata:
+      labels:
+        app: demo-graviton-spot
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: arm64
+        karpenter.sh/capacity-type: spot
+      containers:
+        - name: nginx
+          image: public.ecr.aws/nginx/nginx:1.27
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              memory: 512Mi

@@ -1,0 +1,31 @@
+# Example: demo-any. Apply with: kubectl apply -f examples/deployment-any.yaml
+# Resource requests are required so Karpenter can size nodes correctly.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-any
+  labels:
+    app: demo-any
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: demo-any
+  template:
+    metadata:
+      labels:
+        app: demo-any
+    spec:
+      # No nodeSelector: Karpenter picks the cheapest instance (arm64 or amd64,
+      # spot or on-demand). The image MUST be multi-arch for this to work.
+      containers:
+        - name: nginx
+          image: public.ecr.aws/nginx/nginx:1.27
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+            limits:
+              memory: 512Mi

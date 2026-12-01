@@ -1,0 +1,6 @@
+apiVersion: v2
+name: karpenter-nodepools
+description: Karpenter EC2NodeClass and NodePool (x86 + arm64/Graviton, Spot-first)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

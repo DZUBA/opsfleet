@@ -1,0 +1,46 @@
+{{- $np := .Values.nodePool }}
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: default
+spec:
+  template:
+    spec:
+      nodeClassRef:
+        group: karpenter.k8s.aws
+        kind: EC2NodeClass
+        name: default
+
+      expireAfter: {{ $np.expireAfter | quote }}
+      terminationGracePeriod: {{ $np.terminationGracePeriod | quote }}
+
+      requirements:
+        - key: kubernetes.io/arch
+          operator: In
+          values: {{ $np.architectures | toJson }}
+        - key: kubernetes.io/os
+          operator: In
+          values: ["linux"]
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: {{ $np.capacityTypes | toJson }}
+        - key: karpenter.k8s.aws/instance-category
+          operator: In
+          values: {{ $np.instanceCategories | toJson }}
+        - key: karpenter.k8s.aws/instance-generation
+          operator: Gt
+          values: [{{ $np.minGeneration | quote }}]
+        - key: karpenter.k8s.aws/instance-family
+          operator: NotIn
+          values: {{ $np.excludedInstanceFamilies | toJson }}
+        - key: karpenter.k8s.aws/instance-size
+          operator: In
+          values: {{ $np.instanceSizes | toJson }}
+
+  disruption:
+    consolidationPolicy: WhenEmptyOrUnderutilized
+    consolidateAfter: {{ $np.consolidateAfter | quote }}
+    budgets:
+      - nodes: {{ $np.disruptionBudgetNodes | quote }}
+  limits:
+    cpu: {{ $np.cpuLimit }}
